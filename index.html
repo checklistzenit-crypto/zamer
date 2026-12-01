@@ -409,7 +409,11 @@ input.err{background:#590d0b}
   height: 120px;
   object-fit: contain;
 }
-  
+.label-two-lines {
+  min-height: 28px; /* Резервирует место под 2 строки */
+  display: flex;
+  align-items: flex-end;
+}  
 </style>
 </head>
 <body>
@@ -535,11 +539,11 @@ window.onerror = function (msg, src, line) {
 
     <div class="grid-2">
       <div>
-        <div class="row-label">Количество работающих касс</div>
+        <div class="row-label label-two-lines">Количество работающих<br>касс</div>
         <input id="zls-kassCount" inputmode="numeric" maxlength="2" oninput="digits(this,2); checkKassa('zls')">
       </div>
       <div>
-        <div class="row-label">Количество работающего персонала</div>
+        <div class="row-label label-two-lines">Количество работающего<br>персонала</div>
         <input id="zls-staff" inputmode="numeric" maxlength="2" oninput="digits(this,2)">
       </div>
     </div>
@@ -588,7 +592,7 @@ window.onerror = function (msg, src, line) {
         </div>
       </div>
       <div>
-        <div class="row-label">Количество работающего персонала</div>
+        <div class="row-label label-two-lines">Количество работающего<br>персонала</div>
         <input id="chl-staff" inputmode="numeric" maxlength="2" oninput="digits(this,2)">
       </div>
     </div>
@@ -700,36 +704,21 @@ function getMainDurationMs(state) {
 
 function toggleMainPause() {
   var state = states[mode];
-  if (!state.mainRun) return; // Нельзя поставить на паузу, если не запущен
+  if (!state.mainRun) return; 
   
   if (state.mainPaused) {
-    // Возобновляем главный
     state.mainAccumPause = (state.mainAccumPause || 0) + (Date.now() - state.mainPausedAt);
     state.mainPaused = false;
     state.mainPausedAt = null;
-    // Возобновляем текущий активный круг (если он был на паузе из-за главного)
-    var activeLap = state.laps[state.laps.length - 1];
-    if (activeLap && !activeLap.end && activeLap.isPaused) {
-      activeLap.accumulatedPause = (activeLap.accumulatedPause || 0) + (Date.now() - activeLap.pausedAt);
-      activeLap.isPaused = false;
-      activeLap.pausedAt = null;
-    }
     status('Таймер продолжен');
   } else {
-    // Ставим на паузу главный
     state.mainPaused = true;
     state.mainPausedAt = Date.now();
-    // Ставим на паузу текущий круг
-    var activeLap = state.laps[state.laps.length - 1];
-    if (activeLap && !activeLap.end && !activeLap.isPaused) {
-      activeLap.isPaused = true;
-      activeLap.pausedAt = Date.now();
-    }
     status('Таймер на паузе');
   }
   setDisplays();
 }
-
+  
 function toggleLapPause(index) {
   var state = states[mode];
   var lap = state.laps[index];
@@ -810,19 +799,23 @@ function setDisplays() {
           var lapMs = getLapDurationMs(state.laps[i]);
           disp.textContent = fmtLap(lapMs);
           
-          if (state.laps[i].isPaused) {
-              disp.style.color = '#ffa500';
-              icon.textContent = '▶';
-              icon.classList.add('active');
-              label.style.color = '#ffa500';
-          } else if (!state.laps[i].end && state.mainRun) {
-              disp.style.color = '#00c8ff';
-              icon.textContent = '⏸';
-              icon.classList.add('active');
-              label.style.color = '#fff';
+          if (!state.laps[i].end) {
+              // Если круг АКТИВЕН (еще не завершен)
+              if (state.laps[i].isPaused) {
+                  disp.style.color = '#ffa500';
+                  icon.textContent = '▶';
+                  icon.classList.add('active');
+                  label.style.color = '#ffa500';
+              } else {
+                  disp.style.color = '#00c8ff';
+                  icon.textContent = '⏸';
+                  icon.classList.add('active');
+                  label.style.color = '#fff';
+              }
           } else {
+              // Если круг ЗАВЕРШЕН (нажали КРУГ или СТОП)
               disp.style.color = '#fff';
-              icon.textContent = '⏸';
+              icon.textContent = ''; // Убираем иконку
               icon.classList.remove('active');
               label.style.color = '#aaa';
           }
@@ -871,6 +864,8 @@ function lap() {
   if (activeLap && !activeLap.end) {
     activeLap.end = activeLap.isPaused ? activeLap.pausedAt : Date.now();
     activeLap.endLocal = nowStr(new Date());
+    activeLap.isPaused = false;
+    activeLap.pausedAt = null; 
   }
   
   state.laps.push({ 
