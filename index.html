@@ -830,6 +830,7 @@ function setDisplays() {
           box.style.visibility = 'hidden';
       }
   }
+  }
 }
 
 var dispTimer = null;
@@ -1590,7 +1591,7 @@ function executeExport(modalLaps, isMultiLap) {
     if (!osmotr) return status('Выберите тип осмотра');
     
     // Считаем главное время с учетом пауз
-    var mainSec = Math.round(getMainDurationMs(state) / 1000);
+    var mainSec = parseFloat((getMainDurationMs(state) / 1000).toFixed(2));
     
     rec = { mode: 'krs', entry: entry, kontur: kontur, osmotr: osmotr, bib: bib,
             durSec: mainSec, note: $('noteK').value, startLocal: state.startLocal };
