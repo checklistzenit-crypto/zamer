@@ -49,7 +49,7 @@ body{
   align-items: center;
   visibility: hidden; 
   padding: 4px 8px;
-  background: #1c1c1c;
+  background: #0A0A0A;
   border-radius: 8px;
   cursor: pointer;
   user-select: none;
@@ -226,15 +226,9 @@ input.err{background:#590d0b}
 }
 
 .form-container.with-laps {
-  margin-top: 20px;
+  margin-top: 17px;
 }
-.lap-item {
-  display: flex; 
-  justify-content: space-between; /* Подпись слева, таймер справа */
-  align-items: baseline;
-  visibility: hidden; /* Место зарезервировано */
-  padding: 0 4px;
-}
+
 .lap-label {
   font-size: 13px;
   color: #aaa;
@@ -249,7 +243,7 @@ input.err{background:#590d0b}
 }
 
 /* Главный таймер, если есть круги */
-.disp.shrink { font-size: 45px; }
+.disp.shrink { font-size: 48px; }
 
 /* Блокировка альбомного режима */
 @media screen and (orientation: landscape) {
@@ -381,7 +375,12 @@ input.err{background:#590d0b}
 }
 .modal-lap-header { display: flex; justify-content: space-between; font-weight: bold; color: #aaa; }
 .modal-lap-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.modal-lap-inputs input { height: 36px; font-size: 14px; }
+.modal-lap-inputs input { 
+  height: 36px; 
+  font-size: 14px; 
+  text-align: left; /* Выравнивание по левому краю для всех полей */
+  padding-left: 10px; 
+}
 #btnConfirmExport { width: 100%; font-size: 18px; padding: 16px; background: #132914; color: #0f0; }
 
 /* Экран пароля */
@@ -775,15 +774,27 @@ function setDisplays() {
      lapsContainer.classList.remove('active');
      formContainer.classList.remove('with-laps');
      $('main').classList.remove('shrink');
+     lapsContainer.style.maxHeight = '0px';
   } else {
      if (state.laps.length > 0) {
-         lapsContainer.classList.add('active'); // Плавно показываем
-         formContainer.classList.add('with-laps'); // Плавно поднимаем поля
-         $('main').classList.add('shrink'); // Плавно уменьшаем таймер
+         lapsContainer.classList.add('active');
+         formContainer.classList.add('with-laps');
+         $('main').classList.add('shrink');
+         
+         // НОВОЕ: Постепенное раскрытие
+         var numLaps = state.laps.length;
+         if (numLaps <= 2) {
+             lapsContainer.style.maxHeight = '50px'; // Только 1 ряд (Круг 1 и 2)
+         } else if (numLaps <= 4) {
+             lapsContainer.style.maxHeight = '95px'; // 2 ряда (до Круга 4)
+         } else {
+             lapsContainer.style.maxHeight = '145px'; // Все 3 ряда
+         }
      } else {
          lapsContainer.classList.remove('active');
          formContainer.classList.remove('with-laps');
          $('main').classList.remove('shrink');
+         lapsContainer.style.maxHeight = '0px';
      }
      // ... (дальше идет цикл отрисовки кругов, его не трогаем)
 
@@ -1500,8 +1511,9 @@ function openModal() {
     block.className = 'modal-lap-block';
     block.innerHTML = `
       <div class="modal-lap-header">
-        <span>Круг ${i + 1}</span>
-        <span>${fmtLap(lapMs)} (${lap.startLocal.split(' ')[1]})</span>
+        <!-- Левая часть: Круг + время таймера. Правая: время старта -->
+        <span>Круг ${i + 1} &nbsp;&nbsp; ${fmtLap(lapMs)}</span>
+        <span>${lap.startLocal.split(' ')[1]}</span>
       </div>
       <div class="modal-lap-inputs">
         ${mode === 'zls' ? `
@@ -1512,7 +1524,7 @@ function openModal() {
           <button class="tg modal-tg ${mode}" id="modal-issue-${i}" onclick="toggleModalIssue(${i})">Выдача</button>
         </div>
       </div>
-      <input type="text" id="modal-note-${i}" placeholder="Примечание" value="${note.replace(/"/g, '&quot;')}" oninput="modalData[${i}].note = this.value" style="height:36px; font-size:14px; text-align:left;">
+      <input type="text" id="modal-note-${i}" placeholder="Примечание" value="${note.replace(/"/g, '&quot;')}" oninput="modalData[${i}].note = this.value">
     `;
     content.appendChild(block);
 
