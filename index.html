@@ -409,8 +409,8 @@ input.err{background:#590d0b}
 .auth-logo {
   display: block;
   margin: 12px auto 15px;
-  width: 120px;
-  height: 120px;
+  width: 150px;
+  height: 150px;
   object-fit: contain;
 }
 .label-two-lines {
@@ -1774,11 +1774,13 @@ var sChl = sessionStorage.getItem('saved_point_chl');
 if (sChl) $('chl-point').value = sChl;
 
 function checkAuthPassword() {
+  $('authError').style.display = 'none';
   var input = $('authPasswordInput').value.trim();
   if (input === dict.dailyPassword) {
-    localStorage.setItem('auth_password', input); // Запоминаем
+    localStorage.setItem('auth_password', input);
     $('authOverlay').style.display = 'none';
     $('authError').style.display = 'none';
+    sync(); // сразу отправляем то, что ждало в очереди
   } else {
     $('authError').style.display = 'block';
   }
