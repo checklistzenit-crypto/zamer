@@ -1,4 +1,4 @@
-const CACHE = 'zamer-v4.43';
+const CACHE = 'zamer-v4.44';
 const ASSETS = [
   './',
   './index.html',
