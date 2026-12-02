@@ -1496,6 +1496,8 @@ function openModal() {
   var point = $(mode + '-point').value;
   var content = $('modalContent');
   content.innerHTML = '';
+  content.scrollTop = 0;            // ← сброс прокрутки контента
+  $('exportModal').scrollTop = 0;   // ← на случай, если сама модалка прокрутилась
   modalData = [];
 
   // Проходим по всем кругам (кроме последнего, его заполним данными с формы)
@@ -1543,11 +1545,17 @@ function openModal() {
 
   $('modalOverlay').classList.add('active');
   $('exportModal').classList.add('active');
+
+  requestAnimationFrame(function() {  // Повторный сброс после рендера — гарантия, что iOS не восстановит старый scrollTop
+    content.scrollTop = 0;
+    $('exportModal').scrollTop = 0;
+  });
 }
 
 function closeModal() {
   $('modalOverlay').classList.remove('active');
   $('exportModal').classList.remove('active');
+  $('modalContent').scrollTop = 0;
 }
 
 function toggleModalPrint(i) {
